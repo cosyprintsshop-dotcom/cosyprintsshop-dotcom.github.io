@@ -558,28 +558,18 @@ def by_cat(slug, status="live"):
 
 # --------------------------------------------------------------------- shell
 def lang_switch(path):
-    """The language switch beside the brand: both codes, always ("FR · EN"), the
-    current one marked and the other one a link to the same page in that
-    language. Showing only the other language read as "this page is in English",
-    so both are shown and the current one carries the marker.
-
-    The marker is a small ember glow, like the lamps. It has its own
-    view-transition name, so on a language change the browser carries it from
-    the old code to the new one across the navigation (see site.css). Each code
-    is named too, so their weight and opacity cross-fade inside the held-still nav.
-    """
-    items = []
+    """The language toggle beside the brand. With two languages it is one link
+    that names the other language in that language ("English" on a French page,
+    "Français" on an English one) and keeps the visitor on the same page. Narrow
+    screens show the two-letter code; the full name stays the link's text."""
+    links = []
     for x in LANGS:
-        code = f'<span class="lang__code" aria-hidden="true">{x.upper()}</span>'
         if x == L:
-            items.append(f'<span class="lang__opt lang__opt--{x}" aria-current="true" lang="{x}">'
-                         f'{code}<span class="vh">{e(T("lang.current"))}</span>'
-                         f'<span class="lang__mark" aria-hidden="true"></span></span>')
-        else:
-            items.append(f'<a class="lang__opt lang__opt--{x}" href="{U(path or "/", x)}" hreflang="{x}" lang="{x}"'
-                         f' aria-label="{LANG_NAME[x]}">{code}</a>')
-    dot = '<span class="lang__dot" aria-hidden="true">·</span>'
-    return f'<span class="lang" role="group" aria-label="{e(T("lang.label"))}">{dot.join(items)}</span>'
+            continue
+        links.append(f'<a class="lang" href="{U(path or "/", x)}" hreflang="{x}" lang="{x}">'
+                     f'<span class="lang__long">{LANG_NAME[x]}</span>'
+                     f'<span class="lang__short" aria-hidden="true">{x.upper()}</span></a>')
+    return "".join(links)
 
 
 def shell(title, desc, body, page="", extra_head="", tone_start="day", current="page", path=None, image=None,
