@@ -44,8 +44,9 @@ root (`/`, `/lamps/`, `/shop/<slug>/`); English is a full copy under `/en/`.
 A small switch beside the brand, after a hairline, shows both codes ("FR · EN"):
 the current one is marked with a small ember glow, the other is a link to the
 same page in that language. On a language change the glow travels from one code
-to the other (a cross-document view transition; browsers without them, and
-visitors who ask for reduced motion, just see it in place).
+to the other (a cross-document view transition tagged `lang` by `site.js`;
+browsers without them, and visitors who ask for reduced motion, just see it in
+place).
 
 - `data/site.json`, `data/products.json`: English, plus everything that is not
   words (prices, rooms, photos, status).
