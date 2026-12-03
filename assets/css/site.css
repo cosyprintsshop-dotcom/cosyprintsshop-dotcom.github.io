@@ -252,6 +252,15 @@ a { color: inherit; }
 a.lang__opt:hover, a.lang__opt:focus-visible { opacity: 1; }
 .lang__dot { opacity: .4; padding-inline: .3em; letter-spacing: 0; }
 
+/* Pages cached from before "FR · EN" (by Cloudflare or the browser) still carry
+   the old single link: <a class="lang"> holding a long name and a short code.
+   GitHub Pages ignores the ?v= on this stylesheet, so such a page gets this new
+   CSS, and without these two rules it read "ENGLISHEN", underlined. Show the
+   old link's name only, as it used to look. Safe to delete once caches have
+   turned over (a few weeks after this ships). */
+a.lang { text-decoration: none; opacity: .72; padding-block: .55rem; font-variation-settings: "wdth" 100, "wght" 600; }
+a.lang .lang__short { display: none; }
+
 /* The marker: a short ember line with a soft halo, under the current code. */
 .lang__mark {
   position: absolute; left: 50%; bottom: .3rem;
