@@ -143,7 +143,12 @@
         c.hidden = !match;
         if (match) shown++;
       });
-      if (live) live.textContent = shown + (shown === 1 ? " piece" : " pieces");
+      if (live) {
+        // the wording comes from the page (data-one / data-many), so it follows its language
+        var pattern = (shown === 1 ? live.dataset.one : live.dataset.many) ||
+                      (shown === 1 ? "{n} piece" : "{n} pieces");
+        live.textContent = pattern.replace("{n}", shown);
+      }
       // the editorial spreads only hold together with every piece in them
       if (ed) ed.toggleAttribute("data-filtered", !!room);
     });
@@ -294,6 +299,41 @@
       if (!e.persisted) return;
       clearCards();
       if (own) own.style.viewTransitionName = "hero-media";
+    });
+  })();
+
+  /* ------------------------------------------- language-change transition */
+  /* The language marker travels from one code to the other only when the
+     language changes. CSS cannot tell a language change from any other page
+     change, so this tags the transition with the type `lang`, and site.css
+     names the marker and codes only under :active-view-transition-type(lang).
+     On every other navigation they stay inside the nav's snapshot and move with
+     it. The motion itself is all CSS; without this, nothing animates. */
+  (function langTransition() {
+    if (!canMove || !("onpagereveal" in window)) return;
+    var KEY = "cp-lang-vt";
+    var switching = false;
+
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest("a.lang__opt");
+      if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      switching = true;
+      try { sessionStorage.setItem(KEY, "1"); } catch (err) {}
+    }, true);
+
+    function tag(vt) {
+      if (vt && vt.types) vt.types.add("lang");
+    }
+    // old page, just before it is captured
+    addEventListener("pageswap", function (e) {
+      if (switching) tag(e.viewTransition);
+      switching = false;
+    });
+    // new page, before its first frame
+    addEventListener("pagereveal", function (e) {
+      var flag = null;
+      try { flag = sessionStorage.getItem(KEY); sessionStorage.removeItem(KEY); } catch (err) {}
+      if (flag) tag(e.viewTransition);
     });
   })();
 
