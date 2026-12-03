@@ -28,11 +28,24 @@
   --chalk:      #EFE9DE;
   --chalk-2:    #A99E8D;
 
-  /* the one accent. Passes AA on the night ground only — never text on day. */
-  --ember:      #E08A3C;
-  /* focus ring: ember is 2.2:1 on bone, under the 3:1 a focus indicator needs,
-     so the day ring is a darker ember (3.6:1). Night keeps ember itself. */
-  --focus:      #A66931;
+  /* Brand colours: bone is the primary (the ground of every day section),
+     olive the secondary, copper the accent.
+     Olive is the sage-olive of the lamp bases and the plants in the photos,
+     lifted so it reads as type on bone (6.0:1). Sage-mist is its quiet tint
+     for filled panels; sage-light is olive on the night ground (8.6:1). */
+  --olive:      #4E5A36;
+  --sage-mist:  #E1E0CD;
+  --sage-light: #AEB792;
+  /* Copper is the orange of the logo. Logo copper itself is 3.9:1 on bone, so
+     anything carrying text uses copper-deep (4.7:1, bone text on it too);
+     the night ground uses copper-glow (5.5:1). */
+  --copper:      #A85E38;
+  --copper-deep: #9A5330;
+  --copper-glow: #C8784A;
+  /* the language marker's light: copper by day, copper-glow at night */
+  --ember:      var(--copper);
+  /* focus ring, 3:1 or more on its ground */
+  --focus:      var(--copper-deep);
 
   /* type */
   --ff-display: "Archivo", ui-sans-serif, system-ui, sans-serif;
@@ -78,12 +91,18 @@
 [data-tone="day"] {
   --bg: var(--bone); --fg: var(--ink); --muted: var(--ink-2);
   --faint: var(--ink-3); --rule: var(--line); --lift: var(--bone-lift);
-  --focus: #A66931;
+  --second: var(--olive); --tint: var(--sage-mist);
+  --accent: var(--copper-deep); --on-accent: var(--bone);
+  --focus: var(--copper-deep);
 }
+/* The night ground stays near-black: the evening photograph fades into exactly
+   this colour, so a green or brown ground would show its edges. */
 [data-tone="night"] {
   --bg: var(--night); --fg: var(--chalk); --muted: var(--chalk-2);
   --faint: #8D8475; --rule: var(--night-line); --lift: var(--night-lift);
-  --focus: var(--ember);
+  --second: var(--sage-light); --tint: var(--night-lift);
+  --accent: var(--copper-glow); --on-accent: var(--night);
+  --focus: var(--copper-glow);
 }
 
 /* ---------------------------------------------------------------- reset */
@@ -132,6 +151,8 @@ a { color: inherit; }
   overflow: hidden; clip-path: inset(50%); white-space: nowrap;
 }
 
+::selection { background: color-mix(in srgb, var(--copper) 28%, transparent); }
+
 /* ---------------------------------------------------------------- layout */
 .sec {
   background: var(--bg);
@@ -178,7 +199,7 @@ a { color: inherit; }
   font-size: var(--fs-label);
   letter-spacing: .16em;
   text-transform: uppercase;
-  color: var(--faint);
+  color: var(--second, var(--faint));
 }
 .prose p + p { margin-top: 1.1em; }
 .prose { max-width: 62ch; color: var(--muted); }
@@ -325,7 +346,7 @@ html:active-view-transition-type(lang) .lang__mark { view-transition-name: lang-
 }
 .nav__link::after {
   content: ""; position: absolute; left: 0; bottom: 0;
-  width: 0; height: 1px; background: currentColor;
+  width: 0; height: 1px; background: var(--ember);   /* copper by day, copper-glow at night */
   transition: width var(--d-base) var(--e-quart);
 }
 .nav__link:hover::after, .nav__link[aria-current]::after { width: 100%; }
@@ -342,7 +363,7 @@ html.nav-hidden .nav { transform: translate3d(0, -110%, 0); }
 /* never slide away while a keyboard user is inside it */
 html.nav-hidden .nav:focus-within { transform: none; }
 /* over the night half the nav inverts */
-html.nav-dark .nav { color: var(--chalk); --focus: var(--ember); }
+html.nav-dark .nav { color: var(--chalk); --focus: var(--copper-glow); --ember: var(--copper-glow); }
 html.nav-dark.nav-solid .nav {
   background: color-mix(in srgb, var(--night) 84%, transparent);
   border-bottom-color: color-mix(in srgb, var(--chalk) 14%, transparent);
@@ -359,17 +380,17 @@ html.nav-dark.nav-solid .nav {
   font-variation-settings: "wdth" 100, "wght" 600;
   text-decoration: none; cursor: pointer;
   padding: .95rem 1.6rem;
-  border: 1px solid var(--fg);
-  background: var(--fg); color: var(--bg);
+  border: 1px solid var(--accent, var(--fg));
+  background: var(--accent, var(--fg)); color: var(--on-accent, var(--bg));
   transition:
     background-color var(--d-quick) var(--e-sine),
     color var(--d-quick) var(--e-sine),
     transform var(--d-quick) var(--e-quart);
 }
-.btn:hover { background: transparent; color: var(--fg); }
+.btn:hover { background: transparent; color: var(--accent, var(--fg)); }
 .btn:active { transform: translateY(1px); }
-.btn--ghost { background: transparent; color: var(--fg); }
-.btn--ghost:hover { background: var(--fg); color: var(--bg); }
+.btn--ghost { background: transparent; color: var(--accent, var(--fg)); }
+.btn--ghost:hover { background: var(--accent, var(--fg)); color: var(--on-accent, var(--bg)); }
 
 /* the standing text link: rule draws in slower than it retracts */
 .tlink {
@@ -380,11 +401,11 @@ html.nav-dark.nav-solid .nav {
 }
 .tlink::after {
   content: ""; position: absolute; left: 0; bottom: 0;
-  width: 0; height: 1px; background: currentColor;
+  width: 0; height: 1px; background: var(--accent, currentColor);
   transition: width 200ms var(--e-quart);
 }
 .tlink:hover::after { width: 100%; transition-duration: var(--d-base); }
-.tlink__arrow { display: inline-block; transition: transform var(--d-base) var(--e-quart); }
+.tlink__arrow { display: inline-block; color: var(--accent, currentColor); transition: transform var(--d-base) var(--e-quart); }
 .tlink:hover .tlink__arrow { transform: translateX(.35rem); }
 
 /* ---------------------------------------------------------------- hero */
@@ -493,7 +514,7 @@ html.nav-dark.nav-solid .nav {
   .ben { grid-column: span 5; }
   .ben:nth-child(2n) { grid-column: 8 / span 5; }
 }
-.ben__rule { margin-bottom: 1.4rem; color: var(--fg); }
+.ben__rule { margin-bottom: 1.4rem; color: var(--second, var(--fg)); }
 .ben__title { margin-bottom: .7rem; }
 .ben__body { color: var(--muted); max-width: 44ch; }
 
@@ -510,7 +531,7 @@ html.nav-dark.nav-solid .nav {
   counter-increment: step;
   font-family: var(--ff-ui); font-size: var(--fs-label);
   font-variation-settings: "wdth" 100, "wght" 600;
-  letter-spacing: .12em; color: var(--faint); padding-top: .45rem;
+  letter-spacing: .12em; color: var(--second, var(--faint)); padding-top: .45rem;
 }
 .step__n::before { content: counter(step, decimal-leading-zero); }
 .step__body { display: grid; gap: .5rem; }
@@ -525,7 +546,7 @@ html.nav-dark.nav-solid .nav {
 /* ---------------------------------------------------------------- trust */
 .trust { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: var(--rule); border-block: 1px solid var(--rule); }
 @media (min-width: 62em) { .trust { grid-template-columns: repeat(4, 1fr); } }
-.trust__cell { background: var(--bg); padding: clamp(1.4rem, 3vw, 2.2rem) clamp(1rem, 2vw, 1.6rem); }
+.trust__cell { background: var(--tint, var(--bg)); padding: clamp(1.4rem, 3vw, 2.2rem) clamp(1rem, 2vw, 1.6rem); }
 .trust__label { margin-bottom: .5rem; }
 .trust__value { font-family: var(--ff-display); font-variation-settings: "wdth" 104, "wght" 500; font-size: 1.05rem; line-height: 1.3; }
 
@@ -568,7 +589,7 @@ html.nav-dark.nav-solid .nav {
   font-variation-settings: "wdth" 125, "wght" 600;
   font-size: clamp(4.5rem, 3rem + 11vw, 12rem);
   line-height: .82; letter-spacing: -.04em;
-  color: var(--ember);
+  color: var(--accent, var(--copper));
   margin-bottom: clamp(1.2rem, 3vw, 2rem);
 }
 .give__list { display: grid; gap: 0; }
@@ -693,7 +714,7 @@ summary.qa__q::marker { content: ""; }
 .pcard__tag {
   display: inline-block; margin-top: .55rem;
   font-family: var(--ff-ui); font-size: .6875rem; letter-spacing: .12em; text-transform: uppercase;
-  border: 1px solid var(--rule); padding: .22rem .5rem; color: var(--muted);
+  border: 1px solid var(--rule); padding: .22rem .5rem; color: var(--second, var(--muted));
 }
 
 /* ---------------------------------------------------------------- editorial catalogue */
@@ -825,7 +846,7 @@ summary.qa__q::marker { content: ""; }
 .slot--photo picture.is-entering { opacity: 0; }
 
 .notice {
-  border: 1px solid var(--rule); padding: 1rem 1.1rem;
+  border: 1px solid var(--rule); padding: 1rem 1.1rem; background: var(--tint, transparent);
   font-size: var(--fs-sm); color: var(--muted); margin-block: 1.4rem;
 }
 .notice strong { color: var(--fg); font-weight: 600; }
@@ -839,7 +860,7 @@ summary.qa__q::marker { content: ""; }
   transition: color var(--d-fast) var(--e-sine), border-color var(--d-fast) var(--e-sine), background-color var(--d-fast) var(--e-sine);
 }
 .filter:hover { color: var(--fg); border-color: var(--fg); }
-.filter[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.filter[aria-pressed="true"] { background: var(--second, var(--fg)); color: var(--bg); border-color: var(--second, var(--fg)); }
 
 /* ============================================================ MOTION =====
    Nothing here hides content unless JS has confirmed it can restore it.
