@@ -219,9 +219,12 @@ a { color: inherit; }
 .nav__links { display: flex; align-items: center; gap: clamp(1.1rem, 2.4vw, 2.4rem); }
 
 /* Brand, hairline, language. The switch sits with the brand rather than the
-   shopping links: it changes the whole site, not a section of it. It names the
-   other language in that language ("English" / "Français") — never a flag — and
-   is set like the site's small labels so it reads as quiet chrome, not a CTA. */
+   shopping links: it changes the whole site, not a section of it. It shows both
+   codes, "FR · EN", with the current one marked by a small ember glow (the light
+   of a lamp) and the other one a link to the same page in that language. It is
+   never a flag, and it is set like the site's small labels, so it reads as quiet
+   chrome, not a CTA. It used to show only the other language ("English"), which
+   visitors read as "this page is in English". */
 /* flex: none — the group keeps its width; letting it shrink slid "EN" under
    the shop links on a 320px phone */
 .nav__start { display: flex; align-items: center; flex: none; }
@@ -231,41 +234,76 @@ a { color: inherit; }
   margin-inline: clamp(.6rem, 1.2vw, .9rem);
 }
 .lang {
-  position: relative; display: inline-block;
-  min-width: 1.5rem; padding-block: .55rem; text-align: center;   /* a 24px target, even as "EN" */
+  display: inline-flex; align-items: center;
   font-family: var(--ff-ui); font-size: .6875rem;
-  font-variation-settings: "wdth" 100, "wght" 600;
   letter-spacing: .14em; text-transform: uppercase;
-  text-decoration: none; white-space: nowrap;
-  opacity: .72;
+  white-space: nowrap;
+}
+.lang__opt {
+  position: relative; display: inline-block;
+  min-width: 1.5rem; padding-block: .55rem; text-align: center;   /* a 24px target */
+  padding-left: .14em;          /* balances the tracking after the last letter, so the code centres over the marker */
+  font-variation-settings: "wdth" 100, "wght" 500;
+  text-decoration: none;
+  opacity: .66;
   transition: opacity var(--d-fast) var(--e-sine);
 }
-.lang:hover, .lang:focus-visible { opacity: 1; }
-.lang::after {
-  content: ""; position: absolute; left: 0; bottom: .35rem;
-  width: 0; height: 1px; background: currentColor;
-  transition: width 200ms var(--e-quart);
+.lang__opt[aria-current] { opacity: 1; font-variation-settings: "wdth" 100, "wght" 650; }
+a.lang__opt:hover, a.lang__opt:focus-visible { opacity: 1; }
+.lang__dot { opacity: .4; padding-inline: .3em; letter-spacing: 0; }
+
+/* The marker: a short ember line with a soft halo, under the current code. */
+.lang__mark {
+  position: absolute; left: 50%; bottom: .3rem;
+  width: .625rem; height: 2px; margin-left: -.3125rem;
+  border-radius: 1px;
+  background: var(--ember);
+  box-shadow: 0 0 4px 1px color-mix(in srgb, var(--ember) 55%, transparent);
+  transition: transform 200ms var(--e-quart), box-shadow 200ms var(--e-sine);
 }
-.lang:hover::after { width: 100%; transition-duration: var(--d-base); }
-.lang__short { display: none; }
-/* On a small phone the brand, the switch and two shop links do not all fit, so
-   the switch shrinks to its code. The full name stays the link's accessible text. */
-@media (max-width: 23em) {
-  .lang__long {
-    position: absolute; width: 1px; height: 1px; overflow: hidden;
-    clip-path: inset(50%); white-space: nowrap;
-  }
-  .lang__short { display: inline; }
+/* Pointing at the other language, the light leans toward it: a hint, not a move. */
+.lang:has(a.lang__opt:hover, a.lang__opt:focus-visible) .lang__mark {
+  box-shadow: 0 0 7px 2px color-mix(in srgb, var(--ember) 65%, transparent);
 }
+.lang__opt:first-child .lang__mark { --lean: 3px; }
+.lang__opt:last-child .lang__mark { --lean: -3px; }
+.lang:has(a.lang__opt:hover, a.lang__opt:focus-visible) .lang__mark { transform: translateX(var(--lean, 0)); }
+
+/* Named for the page transition only when the language changes (site.js tags
+   that transition `lang`; see "view transitions" below). One of each per page:
+   the marker exists only inside the current code. On any other navigation they
+   stay part of the nav and move with it. */
+html:active-view-transition-type(lang) .lang__opt--fr { view-transition-name: lang-fr; }
+html:active-view-transition-type(lang) .lang__opt--en { view-transition-name: lang-en; }
+html:active-view-transition-type(lang) .lang__mark { view-transition-name: lang-mark; }
+
 /* Up to 400px, brand, hairline, switch and both shop links (French "Décorations"
    is the long one) are tight at full size: tighten type and gaps a touch so the
-   row fits a 320px phone, and a 375–390px one keeps the full language name. */
+   row, "FR · EN" included, fits a 320px phone. */
 @media (max-width: 25em) {
   .nav__in { gap: .75rem; }
   .nav__brand { font-size: .95rem; font-variation-settings: "wdth" 110, "wght" 600; }
   .nav__sep { margin-inline: .45rem; }
   .nav__links { gap: .8rem; }
   .nav__link { font-size: .875rem; }
+}
+/* At 368px and below "FR · EN" costs ~35px the old single code did not, so the row
+   tightens once more. The current code is not a link and needs no 24px target;
+   the link keeps its 24px. Checked at 320px with French "Décorations". */
+@media (max-width: 23em) {
+  .nav__in { gap: .4rem; }
+  .nav__brand { font-size: .875rem; font-variation-settings: "wdth" 100, "wght" 600; }
+  .nav__sep { margin-inline: .35rem; }
+  .lang { letter-spacing: .08em; }
+  .lang__opt { padding-left: .08em; }   /* matches the tighter tracking */
+  .lang__opt[aria-current] { min-width: 0; }
+  /* the link keeps its 24px box but sits its code against the dot, so the dot
+     is spaced evenly between the two codes */
+  a.lang__opt--fr { text-align: right; padding-left: 0; }
+  a.lang__opt--en { text-align: left; }
+  .lang__dot { padding-inline: 0; }   /* the glyph's own side bearings space it */
+  .nav__links { gap: .5rem; }
+  .nav__link { font-size: .8rem; }
 }
 /* On a phone the nav carries the two shopping paths and nothing else — those are
    the only links that have to be obvious. The rest live in the footer. */
@@ -855,6 +893,30 @@ html.js-motion:active-view-transition .lay { clip-path: none; transition: none; 
 ::view-transition-old(site-nav),
 ::view-transition-new(site-nav) { animation: none; mix-blend-mode: normal; }
 
+/* Language change: "the light moves to your language". On a language change
+   (transition type `lang`, set by site.js) the marker is named `lang-mark`; it
+   exists only under the current code, so the browser carries it
+   from "FR" on the old page to "EN" on the new one, stretching a little in
+   flight so it reads as light sliding rather than a box jumping. The codes are
+   named too (`lang-fr`, `lang-en`), so their weight and opacity cross-fade inside
+   the nav, which itself holds still. No transition (reduced motion, or a browser
+   without cross-document transitions) simply shows the marker already in place. */
+@keyframes lang-stretch { 35% { transform: scaleX(1.6); } }
+::view-transition-group(lang-mark) {
+  animation-duration: 460ms;
+  animation-timing-function: var(--e-quart);
+}
+::view-transition-image-pair(lang-mark) { animation: lang-stretch 460ms var(--e-sine); }
+::view-transition-old(lang-mark),
+::view-transition-new(lang-mark) { animation: none; }
+::view-transition-old(lang-mark) { display: none; }
+::view-transition-group(lang-fr),
+::view-transition-group(lang-en) { animation-duration: 320ms; }
+::view-transition-old(lang-fr), ::view-transition-new(lang-fr),
+::view-transition-old(lang-en), ::view-transition-new(lang-en) {
+  animation-duration: 320ms; animation-timing-function: var(--e-sine);
+}
+
 /* Card frame -> product-page frame morph. `hero-media` is put on the clicked
    card by site.js and on the product page's first slot at author time, so the
    browser moves one box into the other instead of cross-fading the page. */
@@ -876,4 +938,6 @@ html.js-motion:active-view-transition .lay { clip-path: none; transition: none; 
   }
   /* colour feedback on hover survives; it is the travel that goes */
   .tlink__arrow { transition: none; }
+  .lang__mark { transition: box-shadow 200ms linear; }
+  .lang:has(a.lang__opt:hover, a.lang__opt:focus-visible) .lang__mark { transform: none; }
 }

@@ -302,6 +302,41 @@
     });
   })();
 
+  /* ------------------------------------------- language-change transition */
+  /* The language marker travels from one code to the other only when the
+     language changes. CSS cannot tell a language change from any other page
+     change, so this tags the transition with the type `lang`, and site.css
+     names the marker and codes only under :active-view-transition-type(lang).
+     On every other navigation they stay inside the nav's snapshot and move with
+     it. The motion itself is all CSS; without this, nothing animates. */
+  (function langTransition() {
+    if (!canMove || !("onpagereveal" in window)) return;
+    var KEY = "cp-lang-vt";
+    var switching = false;
+
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest("a.lang__opt");
+      if (!a || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      switching = true;
+      try { sessionStorage.setItem(KEY, "1"); } catch (err) {}
+    }, true);
+
+    function tag(vt) {
+      if (vt && vt.types) vt.types.add("lang");
+    }
+    // old page, just before it is captured
+    addEventListener("pageswap", function (e) {
+      if (switching) tag(e.viewTransition);
+      switching = false;
+    });
+    // new page, before its first frame
+    addEventListener("pagereveal", function (e) {
+      var flag = null;
+      try { flag = sessionStorage.getItem(KEY); sessionStorage.removeItem(KEY); } catch (err) {}
+      if (flag) tag(e.viewTransition);
+    });
+  })();
+
   /* ============================== tier 2 ================================ */
   if (!canMove) return;
 
