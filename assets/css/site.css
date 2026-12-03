@@ -104,6 +104,9 @@ img, svg, video { display: block; max-width: 100%; height: auto; }
 button, input, select, textarea { font: inherit; color: inherit; }
 h1, h2, h3, h4 { margin: 0; font-weight: 400; }
 p { margin: 0; }
+/* no one-word last lines, where the browser can manage it. Not on [data-split]:
+   SplitText measures those lines itself. */
+p:not([data-split]) { text-wrap: pretty; }
 ul, ol { margin: 0; padding: 0; list-style: none; }
 a { color: inherit; }
 /* The browser's own `[hidden] { display: none }` loses to any class that sets
@@ -179,6 +182,7 @@ a { color: inherit; }
 }
 .prose p + p { margin-top: 1.1em; }
 .prose { max-width: 62ch; color: var(--muted); }
+.prose h2, .prose h3 { color: var(--fg); margin-bottom: .6em; }
 
 /* The ridge — the site's one repeated graphic device. It is the fluting on the
    products, and the layer lines the printer leaves. */
@@ -390,7 +394,9 @@ html.nav-dark.nav-solid .nav {
 
 /* A frame that has its photograph. Same box, same ratio — the picture fills it
    and the frame's chrome (hairline, ridge motif, label) steps aside. */
-.slot--photo { padding: 0; border-color: transparent; }
+/* border: 0, not transparent — a transparent border lets the frame's --lift
+   ground show through as a 1px light hairline round every photograph */
+.slot--photo { padding: 0; border: 0; }
 .slot--photo::before { content: none; }
 .slot--photo picture,
 .slot--photo img { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -410,7 +416,7 @@ html.nav-dark.nav-solid .nav {
 /* ---------------------------------------------------------------- split categories */
 .cats { row-gap: clamp(3rem, 7vw, 5rem); }
 .cat { grid-column: 1 / -1; text-decoration: none; display: block; }
-@media (min-width: 62em) {
+@media (min-width: 48em) {
   /* 7/5, not 6/6, and the second panel drops down the page */
   .cat--a { grid-column: 1 / span 7; }
   .cat--b { grid-column: 9 / -1; margin-top: clamp(4rem, 10vw, 9rem); }
@@ -419,6 +425,18 @@ html.nav-dark.nav-solid .nav {
 .cat__row { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
 .cat__count { font-family: var(--ff-ui); font-size: var(--fs-sm); color: var(--muted); }
 .cat__lead { margin-top: .7rem; max-width: 38ch; color: var(--muted); }
+
+/* ---------------------------------------------------------------- after dark */
+/* The hero's mirror: picture left, line right, air between, the line starting
+   on column 8 like the section notes above it.
+   On a phone the line comes first, so the section still opens on its label. */
+.dark__grid { align-items: end; row-gap: clamp(2.5rem, 6vw, 4rem); }
+.dark__media, .dark__copy { grid-column: 1 / -1; }
+.dark__copy { order: -1; }
+@media (min-width: 62em) {
+  .dark__media { grid-column: 1 / span 5; }
+  .dark__copy  { grid-column: 8 / -1; order: 0; padding-bottom: clamp(1rem, 4vw, 4rem); }
+}
 
 /* ---------------------------------------------------------------- benefits */
 .bens { row-gap: clamp(2.5rem, 5vw, 3.5rem); }
@@ -515,8 +533,9 @@ html.nav-dark.nav-solid .nav {
 /* ---------------------------------------------------------------- faq */
 .faq__grid { row-gap: clamp(2rem, 4vw, 3rem); }
 .faq__list { grid-column: 1 / -1; }
-@media (min-width: 62em) { .faq__list { grid-column: 5 / -1; } .faq__side { grid-column: 1 / span 3; } }
 .faq__side { grid-column: 1 / -1; }
+/* after the base rule, or the base rule wins (same specificity, later line) */
+@media (min-width: 62em) { .faq__list { grid-column: 5 / -1; } .faq__side { grid-column: 1 / span 3; } }
 .qa { border-top: 1px solid var(--rule); }
 .qa:last-child { border-bottom: 1px solid var(--rule); }
 .qa__q {
@@ -584,13 +603,36 @@ summary.qa__q::marker { content: ""; }
 /* a filtered-out card must actually go: `display: block` above outranks the
    browser's own [hidden] rule */
 .pcard[hidden] { display: none; }
+@media (min-width: 48em) { .pgrid--more .pcard { grid-column: span 6; } }
+@media (min-width: 62em) { .pgrid--more .pcard { grid-column: span 3; } }
+/* six concepts: 3 + 3 on desktop, not 4 + 2 */
+@media (min-width: 62em) { .pgrid--3 .pcard { grid-column: span 4; } }
+
+/* M21: below desktop, names that wrap (Sheep Roll Holder…) pushed their variant
+   line lower than the card beside them. Every name reserves two lines there. */
+@media (max-width: 61.99em) {
+  .pgrid .pcard:not(.pcard--feature) .pcard__top,
+  .ed__rows .pcard__top, .ed__nest .pcard__top { align-items: flex-start; }
+  .pgrid .pcard:not(.pcard--feature) .pcard__name,
+  .ed__rows .pcard__name, .ed__nest .pcard__name { min-height: 2lh; }
+}
+
+/* M20: in a small frame the label wrapped onto two lines and the ridge motif
+   ran through it. One line, a size smaller, above the motif. */
+.slot { container-type: inline-size; }
+@container (max-width: 260px) {
+  .slot__label { white-space: nowrap; font-size: .5625rem; letter-spacing: .1em; }
+  .slot::before { bottom: 30%; height: 36%; }
+}
 
 .pcard__media { aspect-ratio: 1; margin-bottom: 1rem; }
 /* the lead card gets its emphasis from the column span, not a different crop */
 
-/* With no photograph to scale, hover strengthens the frame and brings the label
-   up to full colour. Same 250ms, mirrored on :focus-within. */
+/* An empty frame has nothing to scale, so hover strengthens the frame and brings
+   the label up to full colour. A photographed frame scales its picture 1.025 —
+   past ~1.06 it reads as a template. Same 250ms, mirrored on :focus-within. */
 @media (hover: hover) {
+  .pcard:hover .slot--photo picture, .cat:hover .slot--photo picture { transform: scale(1.025); }
   .pcard:hover .slot, .cat:hover .slot { border-color: color-mix(in srgb, var(--fg) 34%, transparent); }
   .pcard:hover .slot__label, .cat:hover .slot__label { color: var(--fg); }
 }
@@ -626,7 +668,7 @@ summary.qa__q::marker { content: ""; }
 .pcard--feature .pcard__media { aspect-ratio: 4 / 5; }
 .pcard--feature .pcard__name { font-size: var(--fs-h3); }
 /* three nested: the third steps across, so the gap reads as a choice */
-.ed__spread--n3 .ed__nest .pcard:nth-child(3) { grid-column: 2; }
+.ed:not([data-filtered]) .ed__spread--n3 .ed__nest .pcard:nth-child(3) { grid-column: 2; }
 .ed__rows { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(2.5rem, 5vw, 4rem) var(--gap); }
 .ed__rows .pcard { grid-column: span 6; }
 @media (min-width: 48em) {
@@ -637,6 +679,10 @@ summary.qa__q::marker { content: ""; }
   /* a featured piece with nothing beside it sits off-centre, not alone at the edge */
   .ed__spread--n0 .ed__feature { grid-column: 3 / span 7; }
   .ed__rows .pcard { grid-column: span 4; }
+  /* two nested, beside a feature: a pair side by side leaves a wall of air
+     above one bottom row (and thumbnails at tablet width), so they stack.
+     Scoped to the unfiltered spread; the flattened grid lays itself out. */
+  .ed:not([data-filtered]) .ed__spread--n2 .ed__nest { grid-template-columns: minmax(0, 1fr); }
 }
 @media (min-width: 62em) {
   .ed__feature { grid-column: 1 / span 6; }
@@ -645,6 +691,13 @@ summary.qa__q::marker { content: ""; }
   .ed__spread--flip .ed__nest    { grid-column: 1 / span 5; }
   .ed__spread--n0 .ed__feature { grid-column: 4 / span 6; }
   .ed__rows .pcard { grid-column: span 3; }
+  .ed__rows--n1 .pcard { grid-column: 4 / span 6; }
+  .ed__rows--n2 .pcard { grid-column: span 6; }
+  .ed__rows--n3 .pcard { grid-column: span 4; }
+  /* two nested: still stacked, in a four-column strip at the far edge, so the
+     pair stands about as tall as the feature with two columns of air between */
+  .ed:not([data-filtered]) .ed__spread--n2 .ed__nest { grid-column: 9 / -1; }
+  .ed:not([data-filtered]) .ed__spread--n2.ed__spread--flip .ed__nest { grid-column: 1 / span 4; }
 }
 /* While a room filter is on, the spreads would be full of holes, so the
    catalogue flattens to an even grid and every frame goes 1:1. */
@@ -665,13 +718,24 @@ summary.qa__q::marker { content: ""; }
 .pdp__grid { row-gap: clamp(2rem, 5vw, 3rem); align-items: start; }
 .pdp__media { grid-column: 1 / -1; }
 .pdp__info  { grid-column: 1 / -1; }
+/* from tablet width the name, price and order button sit beside the photos —
+   stacked, a full-width 4:5 lead pushes them a screen and a half down */
+@media (min-width: 48em) {
+  .pdp__media { grid-column: 1 / span 6; }
+  .pdp__info  { grid-column: 7 / -1; position: sticky; top: clamp(6rem, 14vh, 9rem); align-self: start; }
+}
 @media (min-width: 62em) {
   .pdp__media { grid-column: 1 / span 7; }
-  .pdp__info  { grid-column: 9 / -1; position: sticky; top: clamp(6rem, 14vh, 9rem); align-self: start; }
+  .pdp__info  { grid-column: 9 / -1; }
 }
 .pdp__shots { display: grid; gap: var(--gap); }
 .pdp__shot { aspect-ratio: 4 / 5; }
 .pdp__shot + .pdp__shot { aspect-ratio: 1; }
+/* three frames: the 4:5 lead across the top, the two 1:1 views side by side
+   under it — on a phone too, or three stacked photos push the name, price and
+   order button two screens down */
+.pdp__shots--3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.pdp__shots--3 .pdp__shot:first-child { grid-column: 1 / -1; }
 .pdp__name { margin-bottom: .4rem; }
 .pdp__variant { color: var(--muted); margin-bottom: 1.4rem; }
 .pdp__price { font-family: var(--ff-ui); font-size: 1.25rem; font-variation-settings: "wdth" 100, "wght" 600; margin-bottom: 1.6rem; }
@@ -679,8 +743,8 @@ summary.qa__q::marker { content: ""; }
 .pdp__specs { margin-block: 1.8rem; }
 .pdp__spec { display: flex; justify-content: space-between; gap: 1.5rem; padding-block: .7rem; border-top: 1px solid var(--rule); font-size: var(--fs-sm); }
 .pdp__spec:last-child { border-bottom: 1px solid var(--rule); }
-.pdp__spec dt { color: var(--muted); }
-.pdp__spec dd { margin: 0; text-align: right; }
+.pdp__spec dt { color: var(--muted); flex: none; }
+.pdp__spec dd { margin: 0; text-align: right; text-wrap: balance; }
 .pdp__care { font-size: var(--fs-sm); color: var(--muted); margin-top: 1.2rem; }
 .pdp__buy { display: flex; flex-wrap: wrap; gap: 1rem; margin-block: 1.6rem; }
 /* marketplace listings sit above the site's own route, with one line saying
@@ -710,7 +774,7 @@ summary.qa__q::marker { content: ""; }
 .swatch__input:focus-visible + .swatch__chip { outline: 2px solid var(--focus); }
 
 /* the photo swap: the new picture is laid over the old one and fades up */
-.slot--photo picture { transition: opacity 320ms var(--e-sine); }
+.slot--photo picture { transition: opacity 320ms var(--e-sine), transform var(--d-quick) var(--e-quart); }
 .slot--photo picture.is-entering { opacity: 0; }
 
 .notice {
@@ -744,19 +808,33 @@ summary.qa__q::marker { content: ""; }
   transition: clip-path var(--d-reveal) var(--e-quart);
 }
 .js-motion .lay.is-in { clip-path: inset(0 0 0 0); }
+/* ...and a photograph gets the counter-scale: it settles from 1.06 while the
+   frame wipes up, so the picture arrives rather than being uncovered. */
+.js-motion .lay.slot--photo img { transform: scale(1.06); transition: transform var(--d-settle) var(--e-quart); }
+.js-motion .lay.slot--photo.is-in img { transform: none; }
 
-/* Text lines, hand-wrapped. 105% not 100% — at exactly 100% descenders (g, y, p)
-   poke below the mask. */
-.js-motion .lines .l { display: block; overflow: hidden; }
+/* Text lines, hand-wrapped. The display face sits at line-height .98, so a mask
+   exactly one line tall trims the descenders (g, y, p) flat for good. The mask
+   reaches .16em below the line (padding) without moving the next line (negative
+   margin), and the line starts 120% down so it is still fully hidden. */
+.js-motion .lines .l { display: block; overflow: hidden; padding-bottom: .16em; margin-bottom: -.16em; }
 .js-motion .lines .l > span {
   display: block;
-  transform: translateY(105%);
+  transform: translateY(120%);
   transition: transform 900ms var(--e-quart);
 }
 .js-motion .lines.is-in .l > span { transform: translateY(0); transition-delay: var(--rd, 0ms); }
 .js-motion .lines.is-in .l:nth-child(2) > span { transition-delay: calc(var(--rd, 0ms) + 80ms); }
 .js-motion .lines.is-in .l:nth-child(3) > span { transition-delay: calc(var(--rd, 0ms) + 160ms); }
 .js-motion .lines.is-in .l:nth-child(4) > span { transition-delay: calc(var(--rd, 0ms) + 240ms); }
+
+/* SplitText's own line masks (linesClass "split-line" -> "split-line-mask"):
+   same descender room as the hand-wrapped lines above */
+.split-line-mask { padding-bottom: .16em; margin-bottom: -.16em; }
+
+/* During a page transition the incoming frame must already be open, or the
+   morph lands on an empty clip and the photo wipes up afterwards. */
+html.js-motion:active-view-transition .lay { clip-path: none; transition: none; }
 
 /* the quiet one, for small supporting items only */
 .js-motion .rise { opacity: 0; transform: translateY(14px); transition: opacity var(--d-standard) var(--e-sine), transform var(--d-standard) var(--e-quart); }
@@ -788,6 +866,7 @@ summary.qa__q::marker { content: ""; }
 /* ---------------------------------------------------------------- reduced motion */
 @media (prefers-reduced-motion: reduce) {
   .js-motion .lay { clip-path: none; transition: none; }
+  .js-motion .lay.slot--photo img, .slot--photo picture { transform: none !important; transition: opacity 200ms linear; }
   .js-motion .lines .l > span { transform: none; transition: none; }
   .js-motion .rise { opacity: 1; transform: none; transition: opacity 200ms linear; }
   *, *::before, *::after {

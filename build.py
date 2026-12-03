@@ -92,8 +92,9 @@ def overlay(base, over, where):
 # These parts of site.json are words, so each needs its French in site.fr.json.
 FR_REQUIRED = ["brand.tagline", "shipping.workshopTime", "howItWorks", "benefits", "trust", "faq",
                "legal.customExemptionNote"]
-if (SITE_EN.get("hero") or {}).get("photo"):
-    FR_REQUIRED.append("hero.photo.alt")
+for _part in ("hero", "afterDark"):
+    if (SITE_EN.get(_part) or {}).get("photo"):
+        FR_REQUIRED.append(f"{_part}.photo.alt")
 for _path in FR_REQUIRED:
     _d = SITE_FR
     for _part in _path.split("."):
@@ -195,8 +196,8 @@ def validate():
                 errs.append(f"product {s!r}: missing `{k}`")
         if p.get("category") and p["category"] not in cat_slugs:
             errs.append(f"product {s!r}: category {p['category']!r} does not exist")
-        if p.get("shots", 1) not in (1, 2):
-            errs.append(f"product {s!r}: `shots` must be 1 or 2")
+        if p.get("shots", 1) not in (1, 2, 3):
+            errs.append(f"product {s!r}: `shots` must be 1, 2 or 3")
         price = p.get("price")
         if price is not None and (isinstance(price, bool) or not isinstance(price, (int, float)) or price < 0):
             errs.append(f"product {s!r}: `price` must be a number or null")
@@ -212,7 +213,7 @@ def validate_french():
     errs = []
     for c in CATEGORIES:
         fc = CAT_FR.get("categories", {}).get(c["slug"], {})
-        for k in ("name", "lead"):
+        for k in ("name", "lead") + (("photoAlt",) if c.get("photo") else ()):
             if not fc.get(k):
                 errs.append(f"category {c['slug']!r}: no French `{k}`")
     rooms = CAT_FR.get("rooms", {})
@@ -299,9 +300,12 @@ VENDOR = {n: asset(f"/assets/vendor/{n}")
 
 # `sizes` hints for the frames that can hold a photo: how wide the frame is drawn.
 SIZES_HERO = "(min-width: 62em) min(38vw, 560px), 92vw"
-SIZES_SHOT = "(min-width: 62em) min(50vw, 760px), 92vw"
-SIZES_CARD = "(min-width: 62em) min(25vw, 380px), (min-width: 40em) 46vw, 92vw"
+SIZES_SHOT = "(min-width: 62em) min(50vw, 760px), (min-width: 48em) 46vw, 92vw"
+SIZES_CARD = "(min-width: 62em) min(25vw, 380px), (min-width: 48em) 31vw, 46vw"
 SIZES_FEATURE = "(min-width: 62em) min(48vw, 740px), (min-width: 48em) 56vw, 92vw"
+SIZES_CAT_A = "(min-width: 62em) min(54vw, 860px), 92vw"
+SIZES_CAT_B = "(min-width: 62em) min(38vw, 600px), 92vw"
+SIZES_HALF = "(min-width: 62em) min(25vw, 380px), (min-width: 48em) 23vw, 46vw"
 
 
 def picture(photo, sizes, eager=False):
@@ -330,16 +334,33 @@ def picture(photo, sizes, eager=False):
             f'width="{big}" height="{round(big * rh / rw)}" alt="{e(alt)}" {load}></picture>')
 
 
+def square(photo):
+    """The same photo as drawn in a 1:1 frame. A photo may name a `square`
+    crop (made with tools/photos.py --ratio 1:1) so a card is composed for its
+    frame rather than centre-cut from the 4:5; it keeps the parent's alt text."""
+    if photo and photo.get("square"):
+        return {"name": photo["square"], "alt": photo.get("alt")}
+    return photo
+
+
+# Every page shares a picture. Pages without a photo of their own use the three
+# lamps side by side — a landscape image, the shape link previews crop to.
+def share_default():
+    return {"name": "share-lamps", "alt": T("share.alt")}
+
+
+def cat_photo(c):
+    """A category's photo, with its alt text in the language being built."""
+    ph = c.get("photo")
+    if not ph or L == "en":
+        return ph
+    return dict(ph, alt=CAT_FR["categories"][c["slug"]]["photoAlt"])
+
+
 def photo_url(photo):
     """Absolute URL of a photo's largest JPEG, for search engines and link previews."""
     name = photo["name"]
     return f"https://{BRAND['domain']}/assets/img/{name}-{PHOTOS[name]['widths'][-1]}.jpg"
-
-
-def mailto(subject):
-    """A mailto link to the shop with the subject URL-encoded. HTML escaping alone
-    left a name containing & or # able to cut the subject short."""
-    return e(f"mailto:{BRAND['email']}?subject={quote(subject)}")
 
 
 def slot(cls="", label=None, style="", photo=None, sizes=SIZES_CARD, eager=False):
@@ -353,6 +374,16 @@ def slot(cls="", label=None, style="", photo=None, sizes=SIZES_CARD, eager=False
     if photo:
         return f'<div class="slot slot--photo{c}"{s}>{picture(photo, sizes, eager)}</div>'
     return f'<div class="slot{c}"{s}><span class="slot__label">{e(label or T("slot.photo"))}</span></div>'
+
+
+def mailto(subject=None):
+    """mailto: link to the shop, with the subject URL-encoded. HTML-escaping alone
+    is not enough: an "&" (as in "Sage & white") ends the subject parameter and
+    the rest of it is lost."""
+    href = f"mailto:{BRAND['email']}"
+    if subject:
+        href += "?subject=" + quote(subject, safe="")
+    return e(href)
 
 
 def money(v):
@@ -504,6 +535,23 @@ def colour_picker(p, cols):
         </fieldset>"""
 
 
+def related(p, n=4):
+    """Up to four pieces for the "More …" row: the rest of the category first,
+    closest by shared rooms, then pieces from elsewhere that share a room, so
+    the row is always full. Concepts are only used to fill a concept's row."""
+    rooms = set(p.get("rooms", []))
+    near = lambda q: -len(rooms & set(q.get("rooms", [])))
+    pool = [q for q in by_cat(p["category"]) if q["name"] != p["name"]]   # twins are linked up top
+    out = sorted(pool, key=near)[:n]
+    if len(out) < n and p.get("status") == "concept":
+        out += [q for q in by_cat(p["category"], "concept") if q["slug"] != p["slug"]][:n - len(out)]
+    if len(out) < n:
+        others = [q for q in PRODUCTS if q["category"] != p["category"]
+                  and q.get("status", "live") == "live" and rooms & set(q.get("rooms", []))]
+        out += sorted(others, key=near)[:n - len(out)]
+    return out
+
+
 def by_cat(slug, status="live"):
     return [p for p in PRODUCTS if p["category"] == slug and p.get("status", "live") == status]
 
@@ -524,16 +572,17 @@ def lang_switch(path):
     return "".join(links)
 
 
-def shell(title, desc, body, page="", extra_head="", tone_start="day", current="page", path=None, image=None):
+def shell(title, desc, body, page="", extra_head="", tone_start="day", current="page", path=None, image=None,
+          og_type="website"):
     """`page` is the category the page belongs to. On the category page itself the
     nav link is the current page; on a product page (`current="true"`) it only
     marks the section the visitor is in.
 
     `path` is the page's address without the language prefix (/lamps/). It gives
     the canonical URL, the other-language alternates and the language switch's
-    target. `image` (a photo, else the hero photo) is what a shared link shows in
-    WhatsApp, Messenger and the like."""
-    img = image or S().get("hero", {}).get("photo")
+    target. `image` (a photo, else the three lamps side by side) is what a shared
+    link shows in WhatsApp, Messenger and the like."""
+    img = image or share_default()   # landscape: the shape link previews crop to
     domain = f"https://{BRAND['domain']}"
     meta = [f'<meta property="og:locale" content="{LOCALE[L]}">']
     meta += [f'<meta property="og:locale:alternate" content="{LOCALE[x]}">' for x in LANGS if x != L]
@@ -576,7 +625,7 @@ def shell(title, desc, body, page="", extra_head="", tone_start="day", current="
 <meta property="og:site_name" content="{e(BRAND['name'])}">
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}">
-<meta property="og:type" content="website">
+<meta property="og:type" content="{og_type}">
 {meta_html}
 {extra_head}
 </head>
@@ -644,7 +693,7 @@ def product_card(p, feature=False, morph=True):
     rooms = "|".join(p.get("rooms", []))
     cls = "pcard pcard--feature" if feature else "pcard"
     return f"""<a class="{cls}" href="{U('/shop/' + p['slug'] + '/')}" data-rooms="{e(rooms)}"{' data-morph' if morph else ''}>
-  {slot('pcard__media lay', photo=lead_photo(p), sizes=SIZES_FEATURE if feature else SIZES_CARD)}
+  {slot('pcard__media lay', photo=lead_photo(p) if feature else square(lead_photo(p)), sizes=SIZES_FEATURE if feature else SIZES_CARD)}
   <div class="pcard__top">
     <span class="pcard__name">{e(PT(p, 'name'))}</span>
     <span class="pcard__price">{price or '—'}</span>
@@ -690,6 +739,26 @@ def build_home():
     shop_lamps = e(T("home.shopLamps"))
     shop_decos = e(T("home.shopDecos"))
 
+    dark_line = f"""<p class="label" style="margin-bottom:1.4rem">{e(T("home.darkEyebrow"))}</p>
+    <p class="display h2" style="max-width:24ch" data-split>{e(T("home.darkLine"))}</p>"""
+    dark_photo = site.get("afterDark", {}).get("photo")
+    if dark_photo:
+        after_dark = f"""<section class="sec" data-tone="night">
+  <div class="wrap">
+    <div class="grid dark__grid">
+      <div class="dark__media">{slot('lay', None, 'aspect-ratio:4/5', photo=dark_photo, sizes=SIZES_HERO)}</div>
+      <div class="dark__copy">{dark_line}</div>
+    </div>
+  </div>
+</section>"""
+    else:
+        after_dark = f"""<section class="sec" data-tone="night">
+  <div class="wrap">
+    {dark_line}
+  </div>
+</section>"""
+    hero_photo = site.get("hero", {}).get("photo")
+
     body = f"""
 <section class="sec hero" data-tone="day">
   <div class="wrap">
@@ -706,7 +775,7 @@ def build_home():
         </div>
       </div>
       <div class="hero__media">
-        {slot('lay', None, 'aspect-ratio:4/5', photo=site.get('hero', {}).get('photo'), sizes=SIZES_HERO, eager=True)}
+        {slot('lay', None, 'aspect-ratio:4/5', photo=hero_photo, sizes=SIZES_HERO, eager=True)}
       </div>
     </div>
   </div>
@@ -721,7 +790,7 @@ def build_home():
     </div>
     <div class="grid cats">
       <a class="cat cat--a" href="{U('/lamps/')}" data-morph>
-        {slot('cat__media lay')}
+        {slot('cat__media lay', photo=cat_photo(lamp_cat), sizes=SIZES_CAT_A)}
         <div class="cat__row">
           <h3 class="display h3">{e(CT(lamp_cat, 'name'))}</h3>
           <span class="cat__count">{pieces(len(lamps))}</span>
@@ -729,7 +798,7 @@ def build_home():
         <p class="cat__lead">{e(CT(lamp_cat, 'lead'))}</p>
       </a>
       <a class="cat cat--b" href="{U('/decorations/')}" data-morph>
-        {slot('cat__media lay')}
+        {slot('cat__media lay', photo=cat_photo(deco_cat), sizes=SIZES_CAT_B)}
         <div class="cat__row">
           <h3 class="display h3">{e(CT(deco_cat, 'name'))}</h3>
           <span class="cat__count">{pieces(len(decos))}</span>
@@ -767,12 +836,7 @@ def build_home():
 
 <div class="dusk" aria-hidden="true"></div>
 
-<section class="sec" data-tone="night">
-  <div class="wrap">
-    <p class="label" style="margin-bottom:1.4rem">{e(T("home.darkEyebrow"))}</p>
-    <p class="display h2" style="max-width:24ch" data-split>{e(T("home.darkLine"))}</p>
-  </div>
-</section>
+{after_dark}
 
 <section class="sec" data-tone="night" id="faq">
   <div class="wrap">
@@ -828,7 +892,8 @@ def editorial_grid(items):
       {f'<div class="ed__nest">{nested}</div>' if nest else ''}
     </div>""")
     if rest:
-        blocks.append(f'<div class="ed__rows">{"".join(product_card(q) for q in rest)}</div>')
+        n = len(rest) if len(rest) < 4 else 4
+        blocks.append(f'<div class="ed__rows ed__rows--n{n}">{"".join(product_card(q) for q in rest)}</div>')
     return f'<div class="ed" data-ed data-batch>{"".join(blocks)}</div>'
 
 
@@ -856,7 +921,7 @@ def build_category(cat):
       <h2 class="display h2 shead__title" data-split>{e(T("cat.conceptTitle", count=count(len(concepts), 'noun.shape', cap=True)))}</h2>
       <p class="lead shead__note">{e(T("cat.conceptNote"))}</p>
     </div>
-    <div class="grid pgrid" data-batch>{cc}</div>
+    <div class="grid pgrid pgrid--3" data-batch>{cc}</div>
   </div>
 </section>"""
 
@@ -891,14 +956,28 @@ def build_category(cat):
 # ------------------------------------------------------------------ product
 def build_product(p):
     photos = photos_of(p)
+    name, variant = PT(p, "name"), PT(p, "variant")
+    # live products sharing this name (Bag Clips black/white): the title needs the
+    # variant to tell them apart, and each page links to the others
+    twins = [q for q in by_cat(p["category"]) if q["name"] == p["name"] and q["slug"] != p["slug"]]
+    twin_html = ""
+    if twins:
+        links = ", ".join(f'<a href="{U("/shop/" + q["slug"] + "/")}">{e(PT(q, "variant") or PT(q, "name"))}</a>'
+                          for q in twins)
+        twin_html = f'<p class="pdp__colours"><span class="label">{e(T("pdp.alsoIn"))}</span> {links}</p>\n        '
+
     cols = colours(p)
     first = lead_photo(p)
-    name, variant = PT(p, "name"), PT(p, "variant")
-    shots = slot("pdp__shot lay", None, "view-transition-name:hero-media",
+    n_shots = int(p.get("shots", 1))
+    if n_shots not in (1, 2, 3):
+        raise SystemExit(f"{p['slug']}: `shots` must be 1, 2 or 3, got {n_shots}")
+    n_shots = max(1, min(n_shots, len(photos)))
+    shots = slot("pdp__shot lay", T("slot.inDev") if p.get("status") == "concept" else None,
+                 "view-transition-name:hero-media",
                  photo=first, sizes=SIZES_SHOT, eager=True)
-    if int(p.get("shots", 1)) > 1:
-        second = photos[1] if len(photos) > 1 else None
-        shots += slot("pdp__shot lay", T("slot.second"), photo=second, sizes=SIZES_SHOT)
+    for i, label in list(enumerate([T("slot.second"), T("slot.third")], 1))[:n_shots - 1]:
+        shots += slot("pdp__shot lay", label, photo=photos[i] if len(photos) > i else None,
+                      sizes=SIZES_HALF if n_shots == 3 else SIZES_SHOT)
 
     specs = ""
     rows = "".join(f'<div class="pdp__spec"><dt>{e(k)}</dt><dd>{e(v)}</dd></div>' for k, v in spec_rows(p))
@@ -938,22 +1017,24 @@ def build_product(p):
         price_html = f'<p class="pdp__price">{money(p.get("price"))}</p>'
 
     care = f'<p class="pdp__care">{e(PT(p, "care"))}</p>' if p.get("care") else ""
-    other = [q for q in by_cat(p["category"]) if q["slug"] != p["slug"]][:4]
+    other = related(p)
     more = "".join(product_card(q) for q in other)
-
     cat = next(c for c in CATEGORIES if c["slug"] == p["category"])
     cat_name = CT(cat, "name")
+    more_title = (T("pdp.more", cat=cat_name.lower())
+                  if all(q["category"] == p["category"] and q.get("status", "live") == "live" for q in other)
+                  else T("pdp.alsoLike"))
 
     body = f"""
 <section class="sec pdp" data-tone="day">
   <div class="wrap">
     <p class="label" style="margin-bottom:1.5rem"><a href="{U('/' + p['category'] + '/')}" style="text-decoration:none">{e(cat_name)}</a></p>
     <div class="grid pdp__grid">
-      <div class="pdp__media"><div class="pdp__shots">{shots}</div></div>
+      <div class="pdp__media"><div class="pdp__shots pdp__shots--{n_shots}">{shots}</div></div>
       <div class="pdp__info">
         <h1 class="display h2 pdp__name">{e(name)}</h1>
         <p class="pdp__variant">{e(variant)}</p>
-        {price_html}
+        {twin_html}{price_html}
         {colour_picker(p, cols)}
         <div class="prose pdp__desc"><p>{e(PT(p, 'description'))}</p></div>
         {buy}
@@ -967,32 +1048,42 @@ def build_product(p):
 <section class="sec" data-tone="day">
   <div class="wrap">
     <div class="shead grid">
-      <h2 class="display h3 shead__title" data-split>{e(T("pdp.more", cat=cat_name.lower()))}</h2>
+      <h2 class="display h3 shead__title" data-split>{e(more_title)}</h2>
     </div>
-    <div class="grid pgrid" data-batch>{more}</div>
+    <div class="grid pgrid pgrid--more" data-batch>{more}</div>
   </div>
 </section>
 """
     path = f"/shop/{p['slug']}/"
     url = f"https://{BRAND['domain']}{U(path)}"
-    ld = {
-        "@context": "https://schema.org", "@type": "Product",
-        "name": f"{name} {variant}".strip(),
-        "description": PT(p, "blurb"), "brand": {"@type": "Brand", "name": BRAND["name"]},
-        "url": url,
-    }
-    if first:
-        ld["image"] = photo_url(first)
-    # An Offer tells search engines "this is a price you can buy at", so it waits
-    # until the price is real: every price here started life as a placeholder.
-    if p.get("price") and p.get("priceConfirmed") and not concept:
-        ld["offers"] = {"@type": "Offer", "price": p["price"], "priceCurrency": BRAND["currency"],
-                        "availability": "https://schema.org/MadeToOrder", "url": url}
-    # `<` escaped so no text in the data can close the script element early
-    head = '<script type="application/ld+json">' + json.dumps(ld).replace("<", "\\u003c") + "</script>"
+    head = ""
+    # Structured data only for things that are for sale. A concept is not a
+    # Product yet, and a price only becomes an Offer once it is confirmed —
+    # every price in products.json started life as a placeholder.
+    if not concept:
+        ld = {
+            "@context": "https://schema.org", "@type": "Product",
+            "name": name, "sku": p["slug"], "url": url,
+            "description": PT(p, "blurb"), "brand": {"@type": "Brand", "name": BRAND["name"]},
+        }
+        pics = [q for q in [first] + photos[1:n_shots] if q]
+        if pics:
+            ld["image"] = [photo_url(q) for q in pics]
+        if p.get("price") and p.get("priceConfirmed"):
+            ld["offers"] = {"@type": "Offer", "price": p["price"], "priceCurrency": BRAND["currency"],
+                            "availability": "https://schema.org/MadeToOrder", "url": url}
+        # `<` escaped so no text in the data can close the script element early
+        head = '<script type="application/ld+json">' + json.dumps(ld).replace("<", "\\u003c") + "</script>"
 
-    return shell(T("pdp.title", name=name, brand=BRAND["name"]), PT(p, "blurb"), body, page=p["category"],
-                 extra_head=head, current="true", path=path, image=first)
+    if concept:
+        title = T("pdp.conceptTitle", name=name, brand=BRAND["name"])
+        desc = T("pdp.conceptDesc", blurb=PT(p, "blurb"))
+    else:
+        shown = f"{name} — {variant}" if twins and variant else name
+        title = T("pdp.title", name=shown, brand=BRAND["name"])
+        desc = T("pdp.desc", blurb=PT(p, "blurb"), country=BRAND["country"])
+    return shell(title, desc, body, page=p["category"], extra_head=head, current="true",
+                 path=path, og_type="website" if concept else "product", image=first)
 
 
 # -------------------------------------------------------------------- legal

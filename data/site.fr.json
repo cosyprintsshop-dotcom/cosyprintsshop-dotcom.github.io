@@ -7,7 +7,13 @@
 
   "hero": {
     "photo": {
-      "alt": "Une lampe couleur sable au socle sculpté en vagues et à l'abat-jour plissé, allumée sur un guéridon en chêne à côté d'un fauteuil."
+      "alt": "La lampe Ribbed allumée : un abat-jour blanc plissé, lumineux, au-dessus d'un socle sauge entouré de larges côtes en forme de feuilles, sur un guéridon en chêne à côté d'un ficus."
+    }
+  },
+
+  "afterDark": {
+    "photo": {
+      "alt": "La lampe Pleated allumée dans une pièce sombre, ses quatre étages matelassés brillant par bandes sur un guéridon en chêne."
     }
   },
 
@@ -18,7 +24,7 @@
   "howItWorks": [
     {
       "step": "Vous commandez",
-      "body": "Choisissez une pièce et une finition. Rien n'attend dans un entrepôt : nous lançons la vôtre dès que la commande arrive."
+      "body": "Choisissez une pièce. Rien n'attend dans un entrepôt : nous lançons la vôtre dès que la commande arrive."
     },
     {
       "step": "Nous l'imprimons",
@@ -37,7 +43,7 @@
   "benefits": [
     {
       "title": "Une lumière près de laquelle on s'assoit",
-      "body": "Les abat-jour sont imprimés en fines rainures, si bien que l'ampoule se lit comme une lueur douce et égale plutôt que comme un point dur. C'est la différence entre une pièce éclairée et une pièce chaleureuse."
+      "body": "Les abat-jour sont imprimés assez fins pour laisser passer la lumière : l'ampoule se lit comme une lueur douce et égale plutôt que comme un point dur. C'est la différence entre une pièce éclairée et une pièce chaleureuse."
     },
     {
       "title": "Fabriqué quand vous le demandez",
@@ -71,7 +77,7 @@
     },
     {
       "q": "Puis-je avoir une pièce dans une autre couleur ?",
-      "a": "Souvent, oui. Les couleurs indiquées sont celles que nous avons en stock, mais si vous voulez un socle de lampe assorti à quelque chose chez vous, écrivez-nous avant de commander et nous vous dirons honnêtement si nous pouvons trouver le filament."
+      "a": "Parfois. Chaque pièce est présentée dans la couleur où nous l'imprimons. Si vous en voulez une assortie à quelque chose chez vous, écrivez-nous avant de commander et nous vous dirons honnêtement si nous pouvons trouver le filament. Une couleur faite spécialement pour vous ne peut pas être retournée : nous la confirmons donc avec vous avant."
     },
     {
       "q": "Les lampes peuvent-elles rester allumées ?",

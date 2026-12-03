@@ -4,7 +4,8 @@
   "categories": {
     "lamps": {
       "name": "Lampes",
-      "lead": "Une forme, imprimée en fines rainures pour que la lumière arrive douce. Trois finitions, et une version qui change de couleur."
+      "lead": "Trois formes, chacune imprimée assez fine pour que la lumière passe en douceur. Socles sauge et abat-jour blancs pour l'instant ; d'autres couleurs viendront quand nous les aurons testées.",
+      "photoAlt": "La lampe Puffed allumée : un abat-jour blanc en trois lobes arrondis, lumineux, sur un socle sauge fin et cannelé, posé sur un guéridon en chêne."
     },
     "decorations": {
       "name": "Décorations",
@@ -29,10 +30,56 @@
     "LED only, not included": "LED uniquement, non fournie",
     "Matte, fine ridge texture": "Mat, fines rainures",
     "10": "10",
-    "Most bag thicknesses": "La plupart des épaisseurs de sachet"
+    "Most bag thicknesses": "La plupart des épaisseurs de sachet",
+    "Warm-white LED, fitting being finalised": "LED blanc chaud, douille pas encore arrêtée"
   },
 
   "products": {
+    "pleated-lamp": {
+      "name": "Lampe Pleated",
+      "variant": "Sauge et blanc",
+      "blurb": "Quatre étages moelleux, comme matelassés, qui s'illuminent par bandes.",
+      "description": "L'abat-jour, ce sont quatre coussins empilés, chacun imprimé d'une fine texture en losanges. Éteinte, on dirait du tissu surpiqué. Allumée, la lumière passe surtout là où les étages se rejoignent : la lampe brille en quatre bandes plutôt qu'en un seul bloc lumineux. Elle repose sur un socle sauge arrondi, à petits pieds. C'est une lampe d'ambiance plus qu'une lampe de lecture, et nous préférons le dire.",
+      "care": "Essuyer avec un chiffon sec. Tenir à l'écart du plein soleil d'été et de la chaleur : le PLA ramollit au-delà d'environ 55 °C. La texture retient la poussière : sur l'abat-jour, un pinceau doux fait mieux qu'un chiffon.",
+      "specs": {
+        "Finish": "Mat. Abat-jour blanc texturé en losanges, socle sauge"
+      },
+      "photoAlts": [
+        "La lampe Pleated allumée : quatre étages blancs matelassés, empilés, plus lumineux là où ils se rejoignent, sur un socle sauge arrondi.",
+        "La lampe Pleated éteinte, vue de trois quarts : quatre étages carrés, comme des coussins, à fine texture en losanges, sur un socle sauge à petits pieds.",
+        "Gros plan sur la lampe Pleated allumée : le fin treillis en losanges imprimé dans chaque étage."
+      ]
+    },
+    "ribbed-lamp": {
+      "name": "Lampe Ribbed",
+      "variant": "Sauge et blanc",
+      "blurb": "Un abat-jour plissé sur un socle sauge sculpté, enveloppé de larges côtes.",
+      "description": "La plus classique des trois. L'abat-jour est imprimé en plis profonds, assez fins pour que la lumière passe douce et égale, avec de légères lignes le long de chaque pli. Le socle est une colonne sauge entourée de larges côtes qui se referment sur elle comme des feuilles. Presque tout le monde croit que l'abat-jour est en tissu, jusqu'à ce qu'on le touche.",
+      "care": "Essuyer avec un chiffon sec. Tenir à l'écart du plein soleil d'été et de la chaleur : le PLA ramollit au-delà d'environ 55 °C.",
+      "specs": {
+        "Finish": "Mat. Abat-jour blanc plissé, socle sauge à côtes"
+      },
+      "photoAlts": [
+        "La lampe Ribbed allumée : un abat-jour blanc plissé, lumineux, au-dessus d'un socle sauge entouré de larges côtes en forme de feuilles, sur un guéridon en chêne.",
+        "Gros plan sur le socle sauge de la lampe Ribbed, ses côtes repliées autour de la colonne comme des feuilles, sous le bord de l'abat-jour allumé.",
+        "Gros plan sur l'abat-jour de la lampe Ribbed : la lumière traverse les plis imprimés."
+      ]
+    },
+    "puffed-lamp": {
+      "name": "Lampe Puffed",
+      "variant": "Sauge et blanc",
+      "blurb": "Trois lobes arrondis sur un socle fin et cannelé. La lumière la plus douce des trois.",
+      "description": "Trois lobes bombés empilés sur un étroit cylindre sauge. Les parois sont imprimées assez fines pour que tout l'abat-jour s'illumine, et comme il n'a ni arête ni coin, la lumière n'accroche nulle part : elle se répand de façon égale. Le socle est finement cannelé, un détail qu'on remarque de près, pas depuis l'autre bout de la pièce.",
+      "care": "Essuyer avec un chiffon sec. Tenir à l'écart du plein soleil d'été et de la chaleur : le PLA ramollit au-delà d'environ 55 °C.",
+      "specs": {
+        "Finish": "Mat. Abat-jour blanc lisse, socle sauge cannelé"
+      },
+      "photoAlts": [
+        "La lampe Puffed allumée : un abat-jour blanc en trois lobes arrondis, lumineux, sur un socle sauge fin et cannelé, posé sur un guéridon en chêne.",
+        "La lampe Puffed vue d'un peu au-dessus : la lumière sort par le haut ouvert et glisse sur les lobes arrondis.",
+        "Gros plan sur les deux lobes inférieurs de la lampe Puffed, allumés, au-dessus des fines cannelures verticales de son socle sauge."
+      ]
+    },
     "ridge-lamp-black": {
       "name": "Lampe Ridge",
       "variant": "Noir encre",

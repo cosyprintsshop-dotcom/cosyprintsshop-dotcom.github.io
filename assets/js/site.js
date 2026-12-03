@@ -219,6 +219,10 @@
       return;
     }
 
+    /* threshold 0, not 0.01. A .lay frame is clipped to nothing until it is
+       revealed, and a fully clipped box has an intersection ratio of 0: at any
+       threshold above 0 it never counts as intersecting, so it never revealed.
+       At 0 the observer reports isIntersecting from geometry alone. */
     var fired = false;
     var io = new IntersectionObserver(function (entries) {
       fired = true;
@@ -227,7 +231,7 @@
         show(en.target);
         io.unobserve(en.target);
       });
-    }, { rootMargin: "0px 0px -12% 0px", threshold: 0.01 });
+    }, { rootMargin: "0px 0px -12% 0px", threshold: 0 });
 
     /* On a slow connection the page can paint before this deferred script runs.
        Then what is on screen is already visible, and hiding it to animate it in
@@ -350,11 +354,12 @@
       document.querySelectorAll("[data-split]").forEach(function (el) {
         SplitText.create(el, {
           type: "lines",
-          mask: "lines",     // makes its own overflow:clip wrappers
+          linesClass: "split-line",
+          mask: "lines",     // makes its own overflow:clip wrappers (.split-line-mask)
           autoSplit: true,   // re-splits on resize and after the webfont swaps
           onSplit: function (self) {
             return gsap.from(self.lines, {
-              yPercent: 100,
+              yPercent: 120,     // the mask reaches below the line for descenders
               duration: 0.9,
               stagger: 0.08,
               ease: "power4.out",   // === easeOutQuart
