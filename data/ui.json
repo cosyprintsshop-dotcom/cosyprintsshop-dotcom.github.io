@@ -4,8 +4,6 @@
   "nav.skip": { "en": "Skip to content", "fr": "Aller au contenu" },
   "nav.aria": { "en": "Main", "fr": "Principal" },
   "nav.how": { "en": "How it works", "fr": "Comment ça marche" },
-  "lang.label": { "en": "Language", "fr": "Langue" },
-  "lang.current": { "en": "English, current language", "fr": "Français, langue actuelle" },
 
   "foot.shop": { "en": "Shop", "fr": "Boutique" },
   "foot.about": { "en": "About", "fr": "À propos" },
