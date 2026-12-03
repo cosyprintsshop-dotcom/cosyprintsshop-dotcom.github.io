@@ -41,8 +41,12 @@ ends, delete its URL.
 
 The site is in French and English. French is the main language and lives at the
 root (`/`, `/lamps/`, `/shop/<slug>/`); English is a full copy under `/en/`.
-A small switch beside the brand, after a hairline, names the other language in
-that language ("English" / "Français") and keeps you on the same page.
+A small switch beside the brand, after a hairline, shows both codes ("FR · EN"):
+the current one is marked with a small ember glow, the other is a link to the
+same page in that language. On a language change the glow travels from one code
+to the other (a cross-document view transition tagged `lang` by `site.js`;
+browsers without them, and visitors who ask for reduced motion, just see it in
+place).
 
 - `data/site.json`, `data/products.json`: English, plus everything that is not
   words (prices, rooms, photos, status).
