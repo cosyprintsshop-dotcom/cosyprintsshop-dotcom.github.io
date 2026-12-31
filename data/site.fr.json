@@ -5,18 +5,6 @@
     "tagline": "Des lampes et des objets pour les coins de la maison où l'on vit vraiment."
   },
 
-  "hero": {
-    "photo": {
-      "alt": "La lampe Ribbed allumée : un abat-jour blanc plissé, lumineux, au-dessus d'un socle sauge entouré de larges côtes en forme de feuilles, sur un guéridon en chêne à côté d'un ficus."
-    }
-  },
-
-  "afterDark": {
-    "photo": {
-      "alt": "La lampe Pleated allumée dans une pièce sombre, ses quatre étages matelassés brillant par bandes sur un guéridon en chêne."
-    }
-  },
-
   "shipping": {
     "workshopTime": "3 à 5 jours ouvrés"
   },

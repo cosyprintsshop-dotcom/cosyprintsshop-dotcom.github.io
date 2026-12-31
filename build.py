@@ -346,7 +346,7 @@ def square(photo):
 # Every page shares a picture. Pages without a photo of their own use the three
 # lamps side by side — a landscape image, the shape link previews crop to.
 def share_default():
-    return {"name": "share-lamps", "alt": T("share.alt")}
+    return {"name": "share-lamps", "alt": T("share.alt")} if by_cat("lamps") else None
 
 
 def cat_photo(c):

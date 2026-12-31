@@ -4,11 +4,7 @@
     {
       "slug": "lamps",
       "name": "Lamps",
-      "lead": "Three shapes, each printed thin enough for the light to come through soft. Sage bases and white shades for now; more colours once we have tested them.",
-      "photo": {
-        "name": "puffed-lit",
-        "alt": "The Puffed Lamp switched on: a white shade of three rounded lobes glowing on a slim, fluted sage base, on an oak side table."
-      }
+      "lead": "Not on sale at the moment."
     },
     {
       "slug": "decorations",
@@ -45,7 +41,7 @@
         "Made": "To order, in our workshop"
       },
       "care": "Wipe with a dry cloth. Keep out of direct summer sun and away from heat — PLA softens above about 55 °C. The texture holds dust, so a soft brush works better than a cloth on the shade.",
-      "status": "live",
+      "status": "draft",
       "featured": true,
       "shots": 3,
       "photos": [
@@ -84,7 +80,7 @@
         "Made": "To order, in our workshop"
       },
       "care": "Wipe with a dry cloth. Keep out of direct summer sun and away from heat — PLA softens above about 55 °C.",
-      "status": "live",
+      "status": "draft",
       "shots": 3,
       "photos": [
         {
@@ -122,7 +118,7 @@
         "Made": "To order, in our workshop"
       },
       "care": "Wipe with a dry cloth. Keep out of direct summer sun and away from heat — PLA softens above about 55 °C.",
-      "status": "live",
+      "status": "draft",
       "shots": 3,
       "photos": [
         {
